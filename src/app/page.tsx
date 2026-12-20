@@ -1,0 +1,20 @@
+import fs from "node:fs";
+import path from "node:path";
+import App from "@/components/App";
+
+// Checked at build time, so the hero falls back gracefully until the intro video exists.
+function hasPublic(file: string) {
+  return fs.existsSync(path.join(process.cwd(), "public", file));
+}
+
+export default function Page() {
+  return (
+    <App
+      assets={{
+        mp4: hasPublic("hero/hero.mp4"),
+        webm: hasPublic("hero/hero.webm"),
+        portrait: hasPublic("portrait-bust.webp"),
+      }}
+    />
+  );
+}
