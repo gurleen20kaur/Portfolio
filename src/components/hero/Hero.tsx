@@ -110,7 +110,20 @@ export default function Hero({ assets }: { assets: Assets }) {
             {assets.mp4 && <source src="/hero/hero.mp4" type="video/mp4" />}
           </video>
         ) : (
-          <PlaceholderFigure />
+          assets.image ? (
+            // A still of the 3D character until the talking video exists. Multiply melts its white backdrop into the page.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              className="hero-media"
+              src="/hero/hero.webp"
+              width={768}
+              height={960}
+              alt={`3D character of ${PROFILE.name}`}
+              fetchPriority="high"
+            />
+          ) : (
+            <PlaceholderFigure />
+          )
         )}
 
         {hasVideo && (

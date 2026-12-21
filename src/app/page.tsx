@@ -13,6 +13,7 @@ export default function Page() {
       assets={{
         mp4: hasPublic("hero/hero.mp4"),
         webm: hasPublic("hero/hero.webm"),
+        image: hasPublic("hero/hero.webp"),
         portrait: hasPublic("portrait-bust.webp"),
       }}
     />

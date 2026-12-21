@@ -9,10 +9,11 @@ import Skills from "./sections/Skills";
 import Work from "./sections/Work";
 import Certifications from "./sections/Certifications";
 import Experience from "./sections/Experience";
+import Journey from "./sections/Journey";
 import Achievements from "./sections/Achievements";
 import Contact from "./sections/Contact";
 
-export type Assets = { mp4: boolean; webm: boolean; portrait: boolean };
+export type Assets = { mp4: boolean; webm: boolean; image: boolean; portrait: boolean };
 
 // Section tag numbers follow page order.
 export default function App({ assets }: { assets: Assets }) {
@@ -30,8 +31,9 @@ export default function App({ assets }: { assets: Assets }) {
         <Work index={3} />
         <Certifications index={4} />
         <Experience index={5} />
-        <Achievements index={6} />
-        <Contact index={7} />
+        <Journey index={6} hasPhoto={assets.portrait} />
+        <Achievements index={7} />
+        <Contact index={8} />
       </main>
       <style>{`
         .skip{position:fixed;left:12px;top:12px;z-index:100;transform:translateY(-200%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;transition:transform .4s var(--ease)}

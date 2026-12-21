@@ -34,6 +34,7 @@ export const NAV = [
   { id: "skills", label: "Skills" },
   { id: "work", label: "Work" },
   { id: "experience", label: "Experience" },
+  { id: "journey", label: "Journey" },
   { id: "achievements", label: "Achievements" },
   { id: "contact", label: "Contact" },
 ] as const;
@@ -374,5 +375,54 @@ export const ACHIEVEMENTS: Achievement[] = [
     label: "Certifications",
     caption: "IBM SkillsBuild, 2026",
     detail: "Agentic AI, design thinking, ML and data analytics",
+  },
+];
+
+// Milestones for "The story so far" (newest first). Supplied by Gurleen alongside the photos in public/journey.
+export type JourneyPhoto = { src: string; alt: string; w: number; h: number };
+
+export type JourneyStop = {
+  id: string;
+  year: string;
+  title: string;
+  place: string;
+  detail: string;
+  chips?: string[];
+  caption: string;
+  photo: JourneyPhoto;
+  extra?: JourneyPhoto;
+};
+
+export const JOURNEY: JourneyStop[] = [
+  {
+    id: "tcf",
+    year: "2026",
+    title: "TCF Canada cleared",
+    place: "Test de connaissance du français",
+    detail: "Official French proficiency test, with C-level results in comprehension.",
+    chips: ["Listening C2", "Reading C1", "Writing B2", "Speaking B2"],
+    caption: "mes résultats !",
+    photo: { src: "/journey/tcf-result.webp", alt: "TCF Canada results table showing CEFR levels C2, C1, B2 and B2", w: 900, h: 708 },
+  },
+  {
+    id: "geo-centre",
+    year: "2026",
+    title: "Infographic on public display",
+    place: "Johnson Geo Centre, St John's, NL",
+    detail:
+      "“The Secret World of the Atlantic Puffin”, my 24×36 print infographic built from eBird data for Data Visualization (COMP 4304), was selected for display at the Johnson Geo Centre.",
+    caption: "my puffin poster on the wall",
+    photo: { src: "/journey/johnson-geo-centre.webp", alt: "Gurleen standing beside her Atlantic Puffin infographic at the Johnson Geo Centre", w: 750, h: 1000 },
+    extra: { src: "/journey/puffin-infographic.webp", alt: "The Secret World of the Atlantic Puffin infographic", w: 933, h: 1400 },
+  },
+  {
+    id: "saint-pierre",
+    year: "2025",
+    title: "3-month French immersion",
+    place: "Francoforum, Saint-Pierre-et-Miquelon",
+    detail: "Three months living and learning in French in Saint-Pierre-et-Miquelon.",
+    caption: "Saint-Pierre et Miquelon",
+    photo: { src: "/journey/francoforum.webp", alt: "Gurleen and a classmate outside the Francoforum building in Saint-Pierre", w: 1000, h: 750 },
+    extra: { src: "/journey/saint-pierre.webp", alt: "The Île de France restaurant on a street in Saint-Pierre", w: 1000, h: 750 },
   },
 ];
