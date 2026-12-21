@@ -7,6 +7,8 @@ function hasPublic(file: string) {
   return fs.existsSync(path.join(process.cwd(), "public", file));
 }
 
+const POSES = ["center", "left", "right", "up", "down", "up-left", "up-right", "down-left", "down-right", "blink"];
+
 export default function Page() {
   return (
     <App
@@ -14,6 +16,7 @@ export default function Page() {
         mp4: hasPublic("hero/hero.mp4"),
         webm: hasPublic("hero/hero.webm"),
         image: hasPublic("hero/hero.webp"),
+        poses: POSES.filter((p) => hasPublic(`hero/poses/${p}.webp`)),
         portrait: hasPublic("portrait-bust.webp"),
       }}
     />

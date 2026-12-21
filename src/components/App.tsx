@@ -13,7 +13,7 @@ import Journey from "./sections/Journey";
 import Achievements from "./sections/Achievements";
 import Contact from "./sections/Contact";
 
-export type Assets = { mp4: boolean; webm: boolean; image: boolean; portrait: boolean };
+export type Assets = { mp4: boolean; webm: boolean; image: boolean; poses: string[]; portrait: boolean };
 
 // Section tag numbers follow page order.
 export default function App({ assets }: { assets: Assets }) {

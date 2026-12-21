@@ -5,9 +5,12 @@ import { PROFILE } from "@/lib/data";
 import { useScrollTo } from "@/lib/scroll";
 import type { Assets } from "../App";
 import { MaskLine } from "../ui/Reveal";
+import Avatar from "./Avatar";
 
 export default function Hero({ assets }: { assets: Assets }) {
   const hasVideo = assets.mp4 || assets.webm;
+  // Gaze-following avatar needs the straight-ahead pose plus at least one direction.
+  const hasPoses = assets.poses.includes("center") && assets.poses.some((p) => p !== "center" && p !== "blink");
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const soundBtnRef = useRef<HTMLButtonElement>(null);
@@ -110,7 +113,9 @@ export default function Hero({ assets }: { assets: Assets }) {
             {assets.mp4 && <source src="/hero/hero.mp4" type="video/mp4" />}
           </video>
         ) : (
-          assets.image ? (
+          hasPoses ? (
+            <Avatar poses={assets.poses} alt={`3D character of ${PROFILE.name}`} />
+          ) : assets.image ? (
             // A still of the 3D character until the talking video exists. Multiply melts its white backdrop into the page.
             // eslint-disable-next-line @next/next/no-img-element
             <img

@@ -56,6 +56,10 @@ export default function Work({ index }: { index: number }) {
         .wk-tech{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:18px}
         .wk-visual{position:relative;border-radius:18px;background:var(--paper);overflow:hidden;clip-path:inset(0 100% 0 0 round 18px);transition:clip-path 1.1s var(--ease)}
         .wk-panel.is-open .wk-visual{clip-path:inset(0 0 0 0 round 18px);transition-delay:.3s}
+        .wk-media{display:block}
+        .wk-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center;transition:transform 1.2s var(--ease)}
+        .wk-media:hover img{transform:scale(1.04)}
+        .wk-media .wk-ill{top:auto;bottom:12px}
         .wk-ill{position:absolute;top:12px;right:12px;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);background:#fff;border-radius:99px;padding:4px 9px;box-shadow:var(--shadow-hair);z-index:2}
         @media (max-width: 1180px){
           .wk-body{grid-template-columns:1fr;min-width:520px}
@@ -108,6 +112,11 @@ function Panel({ p, open, onOpen }: { p: Project; open: boolean; onOpen: () => v
                 {t.name}
               </span>
             ))}
+            {p.media && (
+              <a className="btn btn-ghost" href={p.media.full} target="_blank" rel="noreferrer">
+                {p.media.linkLabel}
+              </a>
+            )}
             {p.github && (
               <a className="btn btn-primary" href={p.github} target="_blank" rel="noreferrer">
                 View on GitHub ↗
@@ -115,10 +124,18 @@ function Panel({ p, open, onOpen }: { p: Project; open: boolean; onOpen: () => v
             )}
           </div>
         </div>
-        <div className="wk-visual" aria-hidden>
-          <span className="wk-ill mono">Illustrative UI</span>
-          <MiniUI kind={p.ui} />
-        </div>
+        {p.media ? (
+          <a className="wk-visual wk-media" href={p.media.full} target="_blank" rel="noreferrer" tabIndex={-1}>
+            <span className="wk-ill mono">{p.media.label}</span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={p.media.src} alt={p.media.alt} loading="lazy" decoding="async" width={934} height={1400} />
+          </a>
+        ) : (
+          <div className="wk-visual" aria-hidden>
+            <span className="wk-ill mono">Illustrative UI</span>
+            <MiniUI kind={p.ui} />
+          </div>
+        )}
       </div>
     </article>
   );

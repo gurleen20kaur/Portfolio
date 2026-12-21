@@ -112,6 +112,8 @@ export type Project = {
   features: string[];
   tech: { name: string; logo: LogoKey }[];
   github?: string;
+  /** A real artefact shown instead of the illustrative mini-UI. */
+  media?: { src: string; full: string; alt: string; label: string; linkLabel: string };
   ui: "planner" | "chat" | "editor" | "maze" | "map" | "meals" | "agents";
 };
 
@@ -217,6 +219,13 @@ export const PROJECTS: Project[] = [
       { name: "Plotly · Folium", logo: "chart" },
     ],
     ui: "map",
+    media: {
+      src: "/work/puffin-infographic.webp",
+      full: "/work/puffin-infographic-full.webp",
+      alt: "The Secret World of the Atlantic Puffin, a 24×36 infographic of eBird observations in Newfoundland",
+      label: "Final infographic",
+      linkLabel: "View infographic ↗",
+    },
   },
   {
     id: "meal-planner",
@@ -389,8 +398,10 @@ export type JourneyStop = {
   detail: string;
   chips?: string[];
   caption: string;
-  photo: JourneyPhoto;
+  /** A photo, or a drawn "ticket" when there is no photo. */
+  photo?: JourneyPhoto;
   extra?: JourneyPhoto;
+  ticket?: { from: string; to: string; date: string };
 };
 
 export const JOURNEY: JourneyStop[] = [
@@ -403,6 +414,16 @@ export const JOURNEY: JourneyStop[] = [
     chips: ["Listening C2", "Reading C1", "Writing B2", "Speaking B2"],
     caption: "mes résultats !",
     photo: { src: "/journey/tcf-result.webp", alt: "TCF Canada results table showing CEFR levels C2, C1, B2 and B2", w: 900, h: 708 },
+  },
+  {
+    id: "graduation",
+    year: "May 2026",
+    title: "Graduated from Memorial",
+    place: "Memorial University of Newfoundland",
+    detail: "Bachelor of Science in Computer Science with a minor in French, GPA 3.6/4.0.",
+    chips: ["B.Sc. Computer Science", "Minor in French"],
+    caption: "officially a graduate!",
+    photo: { src: "/journey/diploma.webp", alt: "Memorial University of Newfoundland diploma certifying Gurleen Kaur Wahla as a Bachelor of Science, 27 May 2026", w: 1000, h: 768 },
   },
   {
     id: "geo-centre",
@@ -424,5 +445,14 @@ export const JOURNEY: JourneyStop[] = [
     caption: "Saint-Pierre et Miquelon",
     photo: { src: "/journey/francoforum.webp", alt: "Gurleen and a classmate outside the Francoforum building in Saint-Pierre", w: 1000, h: 750 },
     extra: { src: "/journey/saint-pierre.webp", alt: "The Île de France restaurant on a street in Saint-Pierre", w: 1000, h: 750 },
+  },
+  {
+    id: "canada",
+    year: "Dec 2021",
+    title: "Moved to Canada",
+    place: "After high school",
+    detail: "Finished high school and moved to Canada in December 2021.",
+    caption: "a new chapter",
+    ticket: { from: "Home", to: "Canada", date: "DEC 2021" },
   },
 ];

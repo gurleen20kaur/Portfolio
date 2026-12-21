@@ -7,3 +7,6 @@ next-env.d.ts
 .env*
 .DS_Store
 scripts/__pycache__/
+
+# private documents kept locally, never published
+public/BachlorsDegree.pdf

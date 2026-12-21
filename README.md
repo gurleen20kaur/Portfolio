@@ -71,6 +71,40 @@ The script:
 
 Use `--out some/folder` to write somewhere other than `public/` for a dry run.
 
+## Gaze-following avatar (pose images)
+
+Instead of a video, the hero can use a set of still poses of the 3D avatar. It looks towards the mouse whenever it moves, looks back ahead after 2 seconds without movement, and blinks every few seconds. Until the poses exist, the hero shows the single still in `public/hero/hero.webp`.
+
+**1. Make the poses.** In the same image tool you used for the avatar, upload `Gurleen Avatar.png` and ask for one edit at a time. Start every request with this:
+
+> Edit this image. Keep EVERYTHING identical: same character, face, curly hair, earrings, navy blazer, cream top, black trousers, white sneakers, same standing pose with hands in pockets, same position, size and framing, same lighting and plain white background, same image size. Change ONLY the head and eyes as follows:
+
+Then add one of these lines. Directions are as seen by the viewer:
+
+| Save as | Add this line |
+|---|---|
+| `center.png` | (no edit: use `Gurleen Avatar.png` itself) |
+| `right.png` | Turn the head slightly (about 20°) towards the right side of the image and look that way with the eyes. |
+| `left.png` | Turn the head slightly (about 20°) towards the left side of the image and look that way with the eyes. |
+| `up.png` | Tilt the head slightly up and look up with the eyes. |
+| `down.png` | Tilt the head slightly down and look down with the eyes. |
+| `up-right.png` | Turn the head slightly towards the upper right of the image and look that way. |
+| `up-left.png` | Turn the head slightly towards the upper left of the image and look that way. |
+| `down-right.png` | Turn the head slightly towards the lower right of the image and look that way. |
+| `down-left.png` | Turn the head slightly towards the lower left of the image and look that way. |
+| `blink.png` | Keep the head straight and close both eyes gently, as in the middle of a blink. |
+
+You need `center` and at least one direction. `left`, `right`, `up`, `down` and `blink` give a good result; the four diagonals make it smoother. If a result changes the body, outfit or framing, regenerate it: the poses should differ only above the shoulders.
+
+**2. Process them.** Put the files in one folder, then:
+
+```bash
+python scripts/build-avatar-poses.py path/to/poses-folder
+npm run build
+```
+
+The script crops every pose to the same 768×960 frame and nudges each one so its body lines up with `center`, which stops the body jittering when the poses switch. It writes `public/hero/poses/*.webp` and refreshes the hero still, the ID-card portrait and the OG image from `center`. It needs ffmpeg and numpy, like the video script.
+
 ## Design system
 
 Paper `#f4f2ee`, white cards, ink `#0d0d0d`, grays only. The one exception is real brand logos, which keep their colours with a soft tint glow. Type is Inter Tight (display and body), Instrument Serif italic (one accent word per heading) and JetBrains Mono (labels and numbers). All fonts are self-hosted in `src/fonts`. Every transition uses `cubic-bezier(.16, 1, .3, 1)`. `prefers-reduced-motion` turns off smooth scroll and decorative motion.

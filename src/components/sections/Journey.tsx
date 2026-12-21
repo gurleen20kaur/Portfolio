@@ -88,7 +88,11 @@ export default function Journey({ index, hasPhoto }: { index: number; hasPhoto: 
 
               <div className="jr-photos">
                 {s.extra && <Polaroid photo={s.extra} tilt={i % 2 ? 7 : -7} className="jr-pol-extra" />}
-                <Polaroid photo={s.photo} tilt={i % 2 ? -3 : 3} caption={s.caption} />
+                {s.photo ? (
+                  <Polaroid photo={s.photo} tilt={i % 2 ? -3 : 3} caption={s.caption} />
+                ) : s.ticket ? (
+                  <Ticket {...s.ticket} caption={s.caption} tilt={i % 2 ? -3 : 3} />
+                ) : null}
               </div>
 
               <div className="jr-card">
@@ -147,6 +151,21 @@ export default function Journey({ index, hasPhoto }: { index: number; hasPhoto: 
         .jr-stop:not(.is-odd) .jr-photos > .jr-pol:last-child{margin-left:18%}
         .jr-stop.is-odd .jr-photos > .jr-pol:last-child{margin-right:18%}
         .jr-photos > .jr-pol:only-child{margin:0 !important}
+        .jr-ticket{position:relative;margin:0;width:min(340px,100%);transform:rotate(var(--tilt));transition:transform .7s var(--ease);display:grid;grid-template-columns:1fr 76px;filter:drop-shadow(0 22px 26px rgba(13,13,13,.22))}
+        .jr-ticket:hover{transform:rotate(0) scale(1.03)}
+        .jr-tk-main,.jr-tk-stub{background:#fff;padding:18px 18px 16px}
+        .jr-tk-main{border-radius:16px 0 0 16px;-webkit-mask:radial-gradient(circle 9px at 100% 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 9px at 100% 100%,#0000 98%,#000) bottom/100% 51% no-repeat;mask:radial-gradient(circle 9px at 100% 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 9px at 100% 100%,#0000 98%,#000) bottom/100% 51% no-repeat}
+        .jr-tk-stub{border-radius:0 16px 16px 0;border-left:2px dashed var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:18px 10px;-webkit-mask:radial-gradient(circle 9px at 0 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 9px at 0 100%,#0000 98%,#000) bottom/100% 51% no-repeat;mask:radial-gradient(circle 9px at 0 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 9px at 0 100%,#0000 98%,#000) bottom/100% 51% no-repeat}
+        .jr-tk-stub .mono{writing-mode:vertical-rl;font-size:11px;letter-spacing:.14em;color:var(--mute)}
+        .jr-tk-bars{width:30px;height:46px;background:repeating-linear-gradient(0deg,#111 0 2px,transparent 2px 4px,#111 4px 5px,transparent 5px 8px)}
+        .jr-tk-kicker{margin:0;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+        .jr-tk-route{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0}
+        .jr-tk-route div{display:flex;flex-direction:column}
+        .jr-tk-route span{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--faint)}
+        .jr-tk-route strong{font-size:22px;font-weight:700;letter-spacing:-.03em}
+        .jr-tk-route svg{width:44px;flex:none;color:var(--ink)}
+        .jr-tk-meta{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;color:var(--mute);border-top:1px dashed var(--line);padding-top:10px}
+        .jr-ticket figcaption{grid-column:1/-1;font-family:var(--font-serif);font-style:italic;font-size:19px;text-align:center;padding-top:14px;color:var(--ink-2)}
         @media (max-width: 760px){
           .jr-list{grid-auto-rows:auto;padding-left:34px}
           .jr-road{display:none}
@@ -159,6 +178,38 @@ export default function Journey({ index, hasPhoto }: { index: number; hasPhoto: 
         }
       `}</style>
     </section>
+  );
+}
+
+function Ticket({ from, to, date, caption, tilt }: { from: string; to: string; date: string; caption: string; tilt: number }) {
+  return (
+    <figure className="jr-ticket" style={{ "--tilt": `${tilt}deg` } as CSSProperties} aria-label={`${caption}: ${to}, ${date}`}>
+      <div className="jr-tk-main">
+        <p className="jr-tk-kicker mono">Boarding pass</p>
+        <div className="jr-tk-route">
+          <div>
+            <span className="mono">From</span>
+            <strong>{from}</strong>
+          </div>
+          <svg viewBox="0 0 48 24" aria-hidden>
+            <path d="M2 12h40M34 5l8 7-8 7" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          <div>
+            <span className="mono">To</span>
+            <strong>{to}</strong>
+          </div>
+        </div>
+        <div className="jr-tk-meta mono">
+          <span>Date · {date}</span>
+          <span>Class · One way</span>
+        </div>
+      </div>
+      <div className="jr-tk-stub" aria-hidden>
+        <span className="mono">{date}</span>
+        <span className="jr-tk-bars" />
+      </div>
+      <figcaption>{caption}</figcaption>
+    </figure>
   );
 }
 
