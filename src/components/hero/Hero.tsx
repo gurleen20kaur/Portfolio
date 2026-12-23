@@ -94,9 +94,17 @@ export default function Hero({ assets }: { assets: Assets }) {
 
   return (
     <section id="top" ref={sectionRef} className="hero" aria-label="Introduction">
-      <p className="hero-ghost" aria-hidden>
-        {PROFILE.firstName.toUpperCase()}
-      </p>
+      <div className="hero-head">
+        <h1 className="hero-name">
+          <span className="hero-hi rv">
+            Hi there, I&apos;m <span aria-hidden>👋</span>
+          </span>
+          <MaskLine i={1}>{PROFILE.firstName}</MaskLine>
+        </h1>
+        <svg className="hero-swoosh" viewBox="0 0 320 22" preserveAspectRatio="none" aria-hidden>
+          <path d="M4 15C70 7 160 3 316 9" pathLength={1} />
+        </svg>
+      </div>
 
       <div className="hero-stage">
         {hasVideo ? (
@@ -131,6 +139,18 @@ export default function Hero({ assets }: { assets: Assets }) {
           )
         )}
 
+        {hasPoses && !hasVideo && (
+          <p className="hero-note" aria-hidden>
+            move your cursor,
+            <br />
+            I&apos;ll look at it!
+            <svg viewBox="0 0 70 46">
+              <path d="M4 6c20-2 44 6 56 30" />
+              <path d="M50 30l10 8 4-12" />
+            </svg>
+          </p>
+        )}
+
         {hasVideo && (
           <button
             ref={soundBtnRef}
@@ -153,23 +173,15 @@ export default function Hero({ assets }: { assets: Assets }) {
         )}
       </div>
 
-      <div className="hero-copy">
-        <p className="tag rv">
-          <span>Hi, I&apos;m {PROFILE.name}</span>
+      <div className="hero-body">
+        <p className="hero-sub rv" style={{ ["--i" as string]: 2 }}>
+          <strong>{PROFILE.role}</strong>
+          <span className="hero-star" aria-hidden>
+            ✦
+          </span>
+          I build full-stack web apps, data visualizations and AI-integrated systems. Based in {PROFILE.location}.
         </p>
-        <h1 className="hero-title">
-          <MaskLine i={1}>Full Stack</MaskLine>
-          <MaskLine i={2}>
-            <span className="accent">Developer.</span>
-          </MaskLine>
-        </h1>
-      </div>
-
-      <div className="hero-side">
-        <p className="hero-sub rv" style={{ ["--i" as string]: 3 }}>
-          Full-stack web apps, data visualization and AI-integrated systems. Based in {PROFILE.location}.
-        </p>
-        <div className="hero-ctas rv" style={{ ["--i" as string]: 4 }}>
+        <div className="hero-ctas rv" style={{ ["--i" as string]: 3 }}>
           <a href="#work" className="btn btn-primary" onClick={go("work")}>
             Explore work
           </a>
@@ -183,27 +195,37 @@ export default function Hero({ assets }: { assets: Assets }) {
       </div>
 
       <style>{`
-        .hero{position:relative;min-height:max(100svh,720px);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;padding:0 var(--gutter);overflow:hidden}
-        .hero-ghost{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);margin:0;font-weight:800;font-size:clamp(90px,21vw,360px);letter-spacing:-.06em;line-height:.8;color:transparent;-webkit-text-stroke:1.5px rgba(13,13,13,.14);white-space:nowrap;pointer-events:none;user-select:none}
-        .hero-stage{grid-column:2;grid-row:1;position:relative;height:min(96svh,1040px);aspect-ratio:768/960;align-self:end}
+        .hero{position:relative;min-height:max(100svh,720px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;column-gap:clamp(24px,4vw,64px);padding:0 var(--gutter);overflow:hidden}
+        .hero-head{grid-column:1;grid-row:2;position:relative;z-index:1;padding-top:80px}
+        .hero-name{margin:0;font-weight:800;letter-spacing:-.06em;line-height:.9;font-size:clamp(76px,11.5vw,196px);color:var(--ink)}
+        .hero-name .rv-mask{padding-bottom:.06em;padding-right:.04em}
+        .hero-hi{display:block;font-family:var(--font-serif);font-style:italic;font-weight:400;letter-spacing:0;font-size:clamp(22px,2.1vw,32px);line-height:1;color:var(--ink-2);margin:0 0 .35em .08em;transform:rotate(-3deg);transform-origin:left bottom}
+        .hero-swoosh{display:block;width:min(74%,560px);height:clamp(12px,1.4vw,20px);margin:-.1em 0 0 .3em;overflow:visible}
+        .hero-swoosh path{fill:none;stroke:var(--ink);stroke-width:4.5;stroke-linecap:round;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:1;animation:hero-draw 1.1s var(--ease) .9s forwards}
+        @keyframes hero-draw{to{stroke-dashoffset:0}}
+        .hero-body{grid-column:1;grid-row:3;position:relative;z-index:1;max-width:520px;padding-top:clamp(22px,3vh,34px)}
+        .hero-sub{margin:0 0 24px;color:var(--mute);font-size:clamp(16px,1.25vw,19px);line-height:1.55}
+        .hero-sub strong{color:var(--ink);font-weight:650}
+        .hero-star{display:inline-block;margin:0 .45em;color:var(--ink);font-size:.8em;transform:translateY(-.08em)}
+        .hero-ctas{display:flex;flex-wrap:wrap;gap:10px}
+        .hero-stage{grid-column:2;grid-row:1/-1;position:relative;height:min(94svh,1000px);aspect-ratio:768/960;align-self:end;justify-self:center;max-width:100%}
         .hero-media{width:100%;height:100%;object-fit:contain;object-position:bottom center;mix-blend-mode:multiply}
+        .hero-note{position:absolute;left:-6%;top:9%;margin:0;font-family:var(--font-serif);font-style:italic;font-size:clamp(17px,1.4vw,22px);line-height:1.1;color:var(--ink-2);transform:rotate(-7deg);pointer-events:none;opacity:0;animation:hero-fade .8s var(--ease) 1.6s forwards}
+        .hero-note svg{display:block;width:54px;height:36px;margin:6px 0 0 58%;fill:none;stroke:var(--ink-2);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+        @keyframes hero-fade{to{opacity:1}}
+        @media (hover: none){ .hero-note{display:none} }
         .hero-sound{position:absolute;right:6%;bottom:14%;width:46px;height:46px;border-radius:99px;background:var(--ink);color:#fff;display:grid;place-items:center;transition:transform .5s var(--ease)}
         .hero-sound:hover{transform:scale(1.07)}
         .hero-sound.is-blocked::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 0 rgba(13,13,13,.35);animation:hero-ping 1.8s var(--ease) infinite}
         @keyframes hero-ping{0%{box-shadow:0 0 0 0 rgba(13,13,13,.35)}100%{box-shadow:0 0 0 18px rgba(13,13,13,0)}}
-        .hero-copy{grid-column:1;grid-row:1;align-self:end;padding-bottom:clamp(40px,10vh,110px);position:relative;z-index:1}
-        .hero-title{margin:18px 0 0;font-weight:700;letter-spacing:-.045em;line-height:.98;font-size:clamp(44px,5.4vw,92px)}
-        .hero-title .accent{padding-right:.06em}
-        .hero-side{grid-column:3;grid-row:1;align-self:end;justify-self:end;padding-bottom:clamp(40px,10vh,110px);max-width:340px;position:relative;z-index:1}
-        .hero-sub{margin:0 0 22px;color:var(--ink-2);font-size:16px;line-height:1.5}
-        .hero-ctas{display:flex;flex-wrap:wrap;gap:10px}
-        @media (max-width: 1080px){
-          .hero{grid-template-columns:minmax(0,1fr);align-items:start;padding-top:84px;padding-bottom:56px;text-align:center}
-          .hero-ghost{top:30%}
-          .hero-stage{grid-column:1;grid-row:1;height:min(62svh,calc((100vw - 2 * var(--gutter)) * 1.25));min-height:0;justify-self:center}
-          .hero-copy{grid-column:1;grid-row:2;padding:28px 0 0}
-          .hero-copy .tag{justify-content:center}
-          .hero-side{grid-column:1;grid-row:3;justify-self:center;padding:18px 0 0;max-width:520px}
+        @media (prefers-reduced-motion: reduce){ .hero-swoosh path{animation:none;stroke-dashoffset:0} .hero-note{animation:none;opacity:1} }
+        @media (max-width: 900px){
+          .hero{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;min-height:0;padding-top:96px;padding-bottom:56px;text-align:center}
+          .hero-head{grid-column:1;grid-row:1;padding-top:0;display:flex;flex-direction:column;align-items:center}
+          .hero-hi{margin-left:0;transform-origin:center}
+          .hero-swoosh{margin:-.05em auto 0}
+          .hero-stage{grid-column:1;grid-row:2;height:min(56svh,calc((100vw - 2 * var(--gutter)) * 1.25));margin-top:18px}
+          .hero-body{grid-column:1;grid-row:3;justify-self:center;padding-top:22px}
           .hero-ctas{justify-content:center}
         }
         @media (max-width: 420px){ .hero-ctas .btn{padding-inline:18px} }
