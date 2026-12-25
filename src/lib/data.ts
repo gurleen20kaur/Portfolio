@@ -112,6 +112,8 @@ export type Project = {
   features: string[];
   tech: { name: string; logo: LogoKey }[];
   github?: string;
+  /** Deployed site, shown running in a small browser window. */
+  live?: { url: string; hint?: string };
   /** A real artefact shown instead of the illustrative mini-UI. */
   media?: { src: string; full: string; alt: string; label: string; linkLabel: string };
   ui: "planner" | "chat" | "editor" | "maze" | "map" | "meals" | "agents";
@@ -138,6 +140,7 @@ export const PROJECTS: Project[] = [
       { name: "PostgreSQL", logo: "postgresql" },
     ],
     ui: "planner",
+    live: { url: "https://student-planner.gurleenwahla.com" },
   },
   {
     id: "french-tutor",
@@ -198,6 +201,7 @@ export const PROJECTS: Project[] = [
       { name: "Three.js", logo: "cube" },
     ],
     ui: "maze",
+    live: { url: "https://bunny-maze-escape.gurleenwahla.com", hint: "WASD to move" },
   },
   {
     id: "bird-distribution",

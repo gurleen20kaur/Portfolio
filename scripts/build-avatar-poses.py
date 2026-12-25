@@ -10,6 +10,8 @@ seen from the viewer's side (right = towards the right edge of the image):
     center   left   right   up   down              (needed: center + at least one direction)
     up-left  up-right  down-left  down-right       (optional, smoother diagonals)
     blink                                          (optional: center pose with eyes closed)
+    blink-cut                                      (optional, preferred over blink: a close-up of the
+                                                    head with eyes closed, at any scale)
 
 What it does
   1. Uses center as the reference: finds the character on the white background and crops a
@@ -110,6 +112,58 @@ def shift(img: np.ndarray, dx: int, dy: int) -> np.ndarray:
     return out
 
 
+def register(ref: np.ndarray, cut: np.ndarray, ffmpeg: str, tmp: Path) -> tuple[np.ndarray, int, int]:
+    """Find the scale and position at which the close-up `cut` best matches `ref` (least squares, via FFT)."""
+    g = ref.astype(np.float64).mean(2)
+    H, W = g.shape
+    fg, fg2 = np.fft.rfft2(g), np.fft.rfft2(g * g)
+
+    def score(w: int) -> tuple[float, int, int, np.ndarray] | None:
+        h = round(cut.shape[0] * w / cut.shape[1])
+        if w > W or h > H:
+            return None
+        small = resize_to(ffmpeg, cut, w, h, tmp)
+        t = small.astype(np.float64).mean(2)
+        corr = np.fft.irfft2(fg * np.conj(np.fft.rfft2(t, (H, W))), (H, W))
+        energy = np.fft.irfft2(fg2 * np.conj(np.fft.rfft2(np.ones_like(t), (H, W))), (H, W))
+        err = ((energy - 2 * corr + (t * t).sum()) / t.size)[: H - h + 1, : W - w + 1]
+        y, x = np.unravel_index(int(np.argmin(err)), err.shape)
+        return float(err[y, x]), int(x), int(y), small
+
+    best_w = min((w for w in range(W // 5, W, 12) if score(w)), key=lambda w: score(w)[0])  # type: ignore[index]
+    for step in (4, 1):
+        best_w = min((w for w in range(best_w - 3 * step, best_w + 3 * step + 1, step) if score(w)), key=lambda w: score(w)[0])  # type: ignore[index]
+    err, x, y, small = score(best_w)  # type: ignore[misc]
+    print(f"  blink-cut  scale={best_w / cut.shape[1]:.3f} at x={x} y={y} (rms {err ** 0.5:.1f})")
+    return small, x, y
+
+
+def blur(a: np.ndarray, r: int) -> np.ndarray:
+    k = np.ones(2 * r + 1) / (2 * r + 1)
+    for axis in (0, 1, 0, 1):
+        a = np.apply_along_axis(lambda v: np.convolve(v, k, "same"), axis, a)
+    return a
+
+
+def blink_patch(center: np.ndarray, cut: np.ndarray, ffmpeg: str, tmp: Path) -> np.ndarray:
+    """RGBA frame holding only the closed eyes, so the body and hair on screen stay the center image."""
+    small, x, y = register(center, cut, ffmpeg, tmp)
+    h, w = small.shape[:2]
+    diff = blur(np.abs(small.astype(float) - center[y : y + h, x : x + w]).mean(2), 2)
+    ys, xs = np.where(diff > diff.max() * 0.3)
+    pad, feather = 9, 4
+    mask = np.zeros((h, w))
+    mask[max(ys.min() - pad, 0) : ys.max() + pad, max(xs.min() - pad, 0) : xs.max() + pad] = 1
+    mask = blur(mask, feather // 2)
+    out = np.zeros((*center.shape[:2], 4), np.uint8)
+    out[y : y + h, x : x + w, :3] = small
+    out[y : y + h, x : x + w, 3] = np.round(mask * 255)
+    out[out[..., 3] == 0] = 0
+    yy, xx = np.where(out[..., 3] > 0)
+    print(f"  blink-cut  patch x={xx.min()}-{xx.max()} y={yy.min()}-{yy.max()}")
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("folder", type=Path, help="folder with center.png, left.png, ... blink.png")
@@ -160,6 +214,16 @@ def main() -> None:
                 ["-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-i", str(raw),
                  "-vf", f"crop={cw}:{ch}:{cx}:{cy},scale={OUT_W}:{out_h}:flags=lanczos,colorlevels=rimax=0.98:gimax=0.98:bimax=0.98",
                  "-c:v", "libwebp", "-quality", "86", str(poses_dir / f"{name}.webp")],
+            )
+
+        if cut_path := find(folder, "blink-cut"):
+            patch = blink_patch(hero.load_image(ffmpeg, poses_dir / "center.webp"), hero.load_image(ffmpeg, cut_path), ffmpeg, tmp)
+            raw = tmp / "blink.rgba"
+            raw.write_bytes(patch.tobytes())
+            hero.run(
+                ffmpeg,
+                ["-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{patch.shape[1]}x{patch.shape[0]}", "-i", str(raw),
+                 "-c:v", "libwebp", "-pix_fmt", "bgra", "-lossless", "1", str(poses_dir / "blink.webp")],
             )
 
         shutil.copyfile(poses_dir / "center.webp", out_dir / "hero" / "hero.webp")

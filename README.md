@@ -92,6 +92,7 @@ Then add one of these lines. Directions are as seen by the viewer:
 | `up-left.png` | Turn the head slightly towards the upper left of the image and look that way. |
 | `down-right.png` | Turn the head slightly towards the lower right of the image and look that way. |
 | `down-left.png` | Turn the head slightly towards the lower left of the image and look that way. |
+| `blink-cut.png` | *(preferred over `blink.png`)* A close-up of the head with both eyes closed, at any scale. Only the eyes are used, so the body never moves. |
 | `blink.png` | Keep the head straight and close both eyes gently, as in the middle of a blink. |
 
 You need `center` and at least one direction. `left`, `right`, `up`, `down` and `blink` give a good result; the four diagonals make it smoother. If a result changes the body, outfit or framing, regenerate it: the poses should differ only above the shoulders.
